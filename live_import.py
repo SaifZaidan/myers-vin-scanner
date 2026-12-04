@@ -12,6 +12,8 @@ def import_listing(url):
     p=urlparse(url)
     if p.scheme != 'https' or not re.fullmatch(r'/vehicles/\d{4}/[^/]+/[^/]+/[^/]+/[^/]+/(?:ad)?\d+/?',p.path,re.I):
         raise ValueError('Paste an individual official Myers vehicle listing URL.')
+    if p.hostname in ('myerscadillacgm.ca','myerscadillac.ca'):
+        url='https://www.'+p.hostname+p.path+('?' + p.query if p.query else '')
     url=safe_url(url)
     source=Source()
     if not source.robots_for(url).can_fetch(UA,url):
@@ -27,8 +29,7 @@ def import_listing(url):
     if not re.fullmatch(r'[A-HJ-NPR-Z0-9]{17}',vin): raise ValueError('Missing valid VIN.')
     result={k:clean(v.get(k)) for k in ('year','make','model','trim')}
     result.update(vin=vin,stock=clean(v.get('stock_number')),price=v.get('final_price') or v.get('sale_price'),condition=clean(v.get('sale_class')),fuel=clean(v.get('fuel_type')),transmission=clean(v.get('transmission')),exterior=clean(v.get('exterior_color')),description=clean(v.get('description')),source_url=url)
-    facts=attach_facts({'source_facts':source_facts(v)})
-    mileage=facts.get('mileage')
+    mileage=v.get('odometer')
     result['mileage']=mileage if isinstance(mileage,(int,float,str)) else ''
     return result
 class Handler(BaseHTTPRequestHandler):

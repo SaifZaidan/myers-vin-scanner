@@ -1,3 +1,4 @@
+(()=>{
 'use strict';
 const $=id=>document.getElementById(id);
 const fields=['year','make','model','trim','price','mileage','stock','vin','condition','fuel','transmission','exterior'];
@@ -14,3 +15,4 @@ $('uploads').onchange=async()=>{if(busy)return;if(!watermark){$('photo-status').
 const dataURL=blob=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)});
 $('export').onclick=async()=>{try{if(busy)throw Error('Photo processing is still running.');const v=read();if(!v.year||!v.make||!v.model||!(Number(v.price)>0)||!photos.length)throw Error('Review year, make, model, price and photos first.');const payload={version:1,vehicle:v,description:$('description').value,source:$('url').value,photos:await Promise.all(photos.map(p=>dataURL(p.blob)))};const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='myers-marketplace-listing.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('photo-status').textContent='Package exported. Load it into the desktop Chrome extension.'}catch(e){$('photo-status').textContent=e.message}};
 $('market').onclick=()=>window.open('https://www.facebook.com/marketplace/create/vehicle','_blank','noopener,noreferrer');
+})();

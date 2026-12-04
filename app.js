@@ -582,14 +582,16 @@ function findPreferenceMatches() {
 }
 function setActiveView(focus = false) {
   const preferences=window.location.hash==='#preferences';
-  $('lookup-view').hidden=preferences;$('preferences-view').hidden=!preferences;
-  for(const [id,active] of [['nav-lookup',!preferences],['nav-preferences',preferences]]) $(id).setAttribute('aria-current',active ? 'page' : 'false');
+  const marketplace=window.location.hash==='#marketplace';
+  $('marketplace-view').hidden=!marketplace;
+  $('lookup-view').hidden=preferences||marketplace;$('preferences-view').hidden=!preferences;
+  for(const [id,active] of [['nav-lookup',!preferences&&!marketplace],['nav-preferences',preferences],['nav-marketplace',marketplace]]) $(id).setAttribute('aria-current',active ? 'page' : 'false');
   if(focus) {
-    const heading=preferences ? ($('preference-detail-panel').hidden ? $('preferences-heading') : $('preference-detail-title')) : $('search-heading');
+    const heading=marketplace ? $('marketplace-heading') : preferences ? ($('preference-detail-panel').hidden ? $('preferences-heading') : $('preference-detail-title')) : $('search-heading');
     heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});
   }
 }
-for(const view of ['lookup','preferences']) $('nav-'+view).addEventListener('click',event=>{
+for(const view of ['lookup','preferences','marketplace']) $('nav-'+view).addEventListener('click',event=>{
   if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button>0) return;
   event.preventDefault();window.location.hash=view;setActiveView(true);
 });
