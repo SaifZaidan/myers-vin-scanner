@@ -1,10 +1,27 @@
 {
   "manifest_version": 3,
   "name": "Myers Marketplace Draft Assistant",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "permissions": [
-    "activeTab",
+    "storage",
+    "tabs",
     "scripting"
+  ],
+  "host_permissions": [
+    "https://www.facebook.com/marketplace/create/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://myers-vin-scanner.onrender.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
   ],
   "action": {
     "default_popup": "popup.html"

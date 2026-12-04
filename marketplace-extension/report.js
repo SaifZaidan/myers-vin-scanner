@@ -1,0 +1,1 @@
+chrome.storage.session.get('lastReport').then(r=>document.getElementById('report').textContent=(r.lastReport||['No autofill report yet.']).join('\n'));
