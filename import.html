@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=referrer content=no-referrer><meta name=robots content=noindex><title>Baseline | Import one vehicle</title>
+<style>*{box-sizing:border-box}body{font:17px/1.5 system-ui;color:#132745;background:#edf3fb;margin:0}header{background:#09172c;color:white;padding:19px 6%;font-weight:700;letter-spacing:2px;font-size:14px}main{margin:6vh auto;width:min(94%,640px);background:white;padding:clamp(18px,5vw,42px);border-radius:20px}h1{line-height:1.1;font-size:32px;margin-top:0}#mark{background:#1854da;padding:14px 21px;border-radius:10px;color:white;font-weight:700;text-decoration:none;display:inline-block;cursor:grab}section{text-align:center;border:2px dashed #8caae4;padding:23px 8px;border-radius:12px;background:#f3f8ff}small{color:#506482;display:block;margin-top:13px}li{padding-bottom:10px}a{color:#174cca}button{padding:10px;cursor:pointer}textarea{width:100%}</style>
+<header>BASELINE &nbsp; / &nbsp; PRIVATE REVIEW</header><main id=panel><h1>One bookmark for every vehicle</h1>
+<p>In desktop Chrome, drag the blue button up to your bookmarks bar. Press <b>Ctrl + Shift + B</b> if the bar is hidden.</p>
+<section><a id=mark draggable=true>Import to Baseline</a><small id=hint>Drag this button once</small></section>
+<ol><li>Open <a href="/?tools=1" target=_blank rel=noopener>your private showroom</a> and unlock it. Leave that tab open.</li><li>Open an individual Baseline listing in the same Chrome profile. Expand the description and close any pop-ups.</li><li>Click your new bookmark. Wait for the stock number and confirmation.</li></ol>
+<small>Reads only the current listing when you click. Saves the description and recognized pricing and photo links in your unlocked preview in this browser. No public posting or bulk requests.</small>
+<details><summary>Chrome won’t let me drag the button</summary><p>Bookmark this page with Ctrl+D. Edit that bookmark, name it Import to Baseline and replace its URL with the text below. If your work browser blocks bookmark scripts, use the paste box in the private showroom.</p><textarea readonly id=copy></textarea></details></main>
+<script>
+function takeListing(){
+ const url=location.origin+location.pathname;
+ if(!/^https:\/\/(www\.)?myerscadillac(gm)?\.ca\/vehicles\/\d{4}\//i.test(url))return alert('Open an individual Myers vehicle listing first.');
+ const t=document.body.innerText;
+ const vin=t.match(/\bVIN\s*:?\s*([A-HJ-NPR-Z0-9]{17})\b/i)?.[1]?.toUpperCase();
+ const stock=t.match(/\bStock\s*#\s*:?\s*([\w-]+)/i)?.[1]?.toUpperCase();
+ if(!vin||!stock||!/1200\s+Baseline/i.test(t)||/Located at:?\s*Myers (Kanata|Kemptville|Orl|GMC Kingston)/i.test(t))return alert('Check that this is a loaded 1200 Baseline listing with VIN and stock number.');
+ const label='driving conditions, habits and vehicle condition.';
+ const start=t.toLowerCase().indexOf(label),end=t.indexOf('o~o',start);
+ let description=start>=0&&end>start?t.slice(start+label.length,end+3).trim():'';
+ if(!description||description.length>18000){
+ description=String(getSelection()).trim();
+ if(!description||description.length>18000||!confirm('The description layout differs. Use the highlighted text only?'))return alert('Highlight just the full description and disclaimer, then click the bookmark again.');
+ }
+ const block=end<0?'':t.slice(end+3).split(/\n\s*(?:\*Rebates|Request a|Calculate My|Get Our|Speak to|Location\b)/i)[0].trim();
+ const pricing=/^(MSRP|Initial Price|Final Price|Myers Ottawa Price)/i.test(block)&&block.length<1000?block:'';
+ const photos=[...new Set([...document.images].map(i=>i.currentSrc||i.src).filter(s=>s.startsWith('https://prod.pictures.autoscout24.net/listing-images/')&&s.includes('/1024x')))].slice(0,70);
+ const payload={vin,stock,url,description,pricing,photos};
+ window.open('https://myers-vin-scanner.onrender.com/import.html#'+encodeURIComponent(JSON.stringify(payload)),'_blank','noopener,noreferrer,width=425,height=420');
+}
+
+const panel=document.querySelector('#panel');
+if(!location.hash){
+const link=document.querySelector('#mark');
+link.href='javascript:'+encodeURIComponent('('+takeListing.toString()+')()');
+link.onclick=e=>{e.preventDefault();document.querySelector('#hint').textContent='Drag this button to the bookmarks bar, then click it on a vehicle listing.'};
+document.querySelector('#copy').value=link.href;
+}else{
+const showStatus=(title,msg)=>{panel.replaceChildren();const h=document.createElement('h1'),p=document.createElement('p');h.textContent=title;p.textContent=msg;panel.append(h,p)};
+let raw=location.hash.slice(1);history.replaceState(null,'',location.pathname);
+try{
+const item=JSON.parse(decodeURIComponent(raw));raw='';
+const id=crypto.randomUUID(),ch=new BroadcastChannel('baseline-local-v1');
+showStatus('Checking listing…','Matching VIN and stock number.');
+const timer=setTimeout(()=>{ch.close();showStatus('Showroom locked','Open and unlock Baseline in this Chrome profile, leave it open and click the bookmark again.')},7500);
+ch.onmessage=e=>{if(e.data?.id!==id||!e.data.reply)return;clearTimeout(timer);ch.close();showStatus(e.data.ok?'Saved · '+item.stock:'Not saved',e.data.reply);if(e.data.ok)setTimeout(()=>window.close(),2700)};
+ch.postMessage({id,item});
+}catch{showStatus('Not saved','Open the vehicle and try the bookmark again.')}
+}
+</script></html>
